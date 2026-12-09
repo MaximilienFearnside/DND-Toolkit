@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>D&amp;D 5e Character &amp; Monster Generator</title>
+<title>D&amp;D 5e Character, Monster &amp; Adventure Generator</title>
 <link href="https://fonts.googleapis.com/css2?family=Almendra:wght@400;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1efe9;--panel:#ffffff;--ink:#1d2330;--mute:#5b6475;--line:#d8d4c8;--felt:#24493f;--felt-ink:#f3efe2;--crimson:#5c2024;--brass:#8a6516;--drop:#a33b3b;
+:root{--bg:#f1efe9;--panel:#ffffff;--ink:#1d2330;--mute:#5b6475;--line:#d8d4c8;--felt:#24493f;--felt-ink:#f3efe2;--crimson:#5c2024;--indigo:#273854;--brass:#8a6516;--drop:#a33b3b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--panel:#1a202a;--ink:#e9e6dc;--mute:#9aa3b3;--line:#2c3442;--felt:#1c3b34;--felt-ink:#f3efe2;--crimson:#4a1a1d;--brass:#d6ad55;--drop:#e07a7a}}
-:root[data-theme="dark"]{--bg:#12161d;--panel:#1a202a;--ink:#e9e6dc;--mute:#9aa3b3;--line:#2c3442;--felt:#1c3b34;--felt-ink:#f3efe2;--crimson:#4a1a1d;--brass:#d6ad55;--drop:#e07a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--panel:#1a202a;--ink:#e9e6dc;--mute:#9aa3b3;--line:#2c3442;--felt:#1c3b34;--felt-ink:#f3efe2;--crimson:#4a1a1d;--indigo:#1f2d45;--brass:#d6ad55;--drop:#e07a7a}}
+:root[data-theme="dark"]{--bg:#12161d;--panel:#1a202a;--ink:#e9e6dc;--mute:#9aa3b3;--line:#2c3442;--felt:#1c3b34;--felt-ink:#f3efe2;--crimson:#4a1a1d;--indigo:#1f2d45;--brass:#d6ad55;--drop:#e07a7a}
 *,*:before,*:after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Alegreya Sans",system-ui,sans-serif;font-size:18px;line-height:1.45}
 main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
 h1,h2{font-family:"Almendra",Georgia,serif;font-weight:700;margin:0}
-.tabs{display:flex;gap:8px;margin:0 0 18px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;border-bottom:2px solid var(--line);padding-bottom:10px}
 .tab{font:inherit;font-weight:700;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .tab.active{background:var(--felt);border-color:var(--felt);color:var(--felt-ink)}
 .tab.active.dm{background:var(--crimson);border-color:var(--crimson);color:var(--felt-ink)}
+.tab.active.adv{background:var(--indigo);border-color:var(--indigo);color:var(--felt-ink)}
 .panel-view{display:none}
 .panel-view.active{display:block}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
@@ -61,6 +62,7 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
 <nav class="tabs" role="tablist" aria-label="Generator Mode">
   <button class="tab active" id="tab-pc" role="tab" aria-selected="true" aria-controls="view-pc">Character Generator</button>
   <button class="tab dm" id="tab-mm" role="tab" aria-selected="false" aria-controls="view-mm">Monster Maker</button>
+  <button class="tab adv" id="tab-adv" role="tab" aria-selected="false" aria-controls="view-adv">Adventure Seed</button>
 </nav>
 
 <section id="view-pc" class="panel-view active" role="tabpanel" aria-labelledby="tab-pc">
@@ -82,8 +84,6 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
 <section id="view-mm" class="panel-view" role="tabpanel" aria-labelledby="tab-mm">
   <div class="bar">
     <button class="main" id="m-all">Roll new monster</button>
-    <button id="m-mech">Reroll combat profile only</button>
-    <button id="m-lore">Reroll personality only</button>
     <button id="m-copy">Copy as text</button>
   </div>
   <details class="books"><summary>Lock monster parameters. Leave a menu on “Random” to roll it.</summary>
@@ -93,25 +93,49 @@ select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);b
       <select id="ml-dmg" aria-label="Main Damage Type"></select>
     </div>
     <div class="bar"><button id="m-clr">Clear all locks</button></div>
-    <p class="note" style="margin:0">Locks apply to the next “Roll new monster” or “Reroll combat profile only”. Elemental creatures roll an Elemental Plane and constrain damage types to match.</p>
+    <p class="note" style="margin:0">Locks apply to the next “Roll new monster”. Elemental creatures roll an Elemental Plane and constrain damage types to match.</p>
   </details>
   <div id="m-msg" class="msg" role="status"></div>
   <div id="m-out"></div>
+</section>
+
+<section id="view-adv" class="panel-view" role="tabpanel" aria-labelledby="tab-adv">
+  <div class="bar">
+    <button class="main" id="a-all">Roll new adventure</button>
+    <button id="a-prem">Reroll setting &amp; patron</button>
+    <button id="a-plot">Reroll hook &amp; twist</button>
+    <button id="a-copy">Copy as text</button>
+  </div>
+  <details class="books"><summary>Lock adventure parameters. Leave a menu on “Random” to roll it.</summary>
+    <div class="locks">
+      <select id="al-set" aria-label="Setting / Locale"></select>
+      <select id="al-pat" aria-label="Patron / Quest Giver"></select>
+    </div>
+    <div class="bar"><button id="a-clr">Clear all locks</button></div>
+    <p class="note" style="margin:0">Locks apply to the next “Roll new adventure” or “Reroll setting &amp; patron”. Patrons, hooks, and twists automatically filter to match the setting’s environment tags.</p>
+  </details>
+  <div id="a-msg" class="msg" role="status"></div>
+  <div id="a-out"></div>
 </section>
 </main>
 <script>
 // Tab switching
 function setTab(which) {
-  const isPc = which === "pc";
-  document.getElementById("tab-pc").classList.toggle("active", isPc);
-  document.getElementById("tab-pc").setAttribute("aria-selected", isPc);
-  document.getElementById("view-pc").classList.toggle("active", isPc);
-  document.getElementById("tab-mm").classList.toggle("active", !isPc);
-  document.getElementById("tab-mm").setAttribute("aria-selected", !isPc);
-  document.getElementById("view-mm").classList.toggle("active", !isPc);
+  const tabs = [
+    ["pc", "tab-pc", "view-pc"],
+    ["mm", "tab-mm", "view-mm"],
+    ["adv", "tab-adv", "view-adv"]
+  ];
+  for (const [key, tabId, viewId] of tabs) {
+    const active = which === key;
+    document.getElementById(tabId).classList.toggle("active", active);
+    document.getElementById(tabId).setAttribute("aria-selected", active);
+    document.getElementById(viewId).classList.toggle("active", active);
+  }
 }
 document.getElementById("tab-pc").onclick = () => setTab("pc");
 document.getElementById("tab-mm").onclick = () => setTab("mm");
+document.getElementById("tab-adv").onclick = () => setTab("adv");
 
 // ==========================================
 // CHARACTER GENERATOR
@@ -1016,57 +1040,21 @@ const M_ELEMENTAL_PLANES = [
 ];
 
 const M_ROLES = [
-  { name: "Soldier / Frontline / Fodder", desc: "Standard rank-and-file combatant; holds a position or fills out numbers without dominating the encounter." },
+  { name: "Soldier / Frontline", desc: "Disciplined rank-and-file combatant; holds a defensive line, works in formation, and anchors standard encounters." },
+  { name: "Minion / Fodder", desc: "Fragile, low-HP horde unit; relies on sheer numbers, swarm tactics, or overwhelming action economy rather than durability." },
   { name: "Tank / Brute", desc: "High armor and hit points; locks down melee frontlines and absorbs punishment." },
   { name: "Glass Cannon", desc: "Fragile defenses paired with explosive burst damage; punishes ignored threats." },
   { name: "Skirmisher", desc: "High mobility hit-and-run attacker that weaves past tanks to strike the backline." },
   { name: "Controller", desc: "Shapes the battlefield with forced movement, conditions, and area denial." },
   { name: "Artillery", desc: "Long-range threat that bombards from cover or elevation while avoiding melee." },
   { name: "Support / Leader", desc: "Bolsters allies with temporary HP, extra attacks, cleanses, or aura buffs." },
-  { name: "Lurker / Ambusher", desc: "Strikes from stealth, darkness, or terrain cover with heavy opening-round spikes." }
+  { name: "Lurker / Ambusher", desc: "Strikes from stealth, darkness, or terrain cover with heavy opening-round spikes." },
+  { name: "Boss", desc: "Solo or centerpiece threat; commands extra action economy, legendary defenses, or multi-phase mechanics to challenge a full party." }
 ];
 
 const M_DAMAGE = [
   "Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning",
   "Necrotic", "Piercing", "Poison", "Psychic", "Radiant", "Slashing", "Thunder"
-];
-
-const M_LAIRS = [
-  "Sunken catacombs choked with knee-deep black water and crumbling pillars",
-  "A windswept obsidian ridge above a bubbling geothermal fissure",
-  "An overgrown ruin draped in luminescent spores and clinging vines",
-  "A clockwork-rigged vault with rotating floor plates and arcane conduits",
-  "A fog-shrouded crossroads shrine littered with broken weapons",
-  "A cavern of resonant crystals that amplify sound and magic",
-  "The ribcage of a colossal fallen titan half-buried in ash",
-  "A flooded bell-tower rising out of a stagnant marsh",
-  "A subterranean fungal forest lit by drifting, bioluminescent jellyfish",
-  "A half-collapsed aqueduct spanning a bottomless chasm",
-  "An abandoned observatory whose brass astrolabe still spins on its own",
-  "A salt flat dotted with petrified trees and sinkholes",
-  "A sunken amphitheater where whispers echo from every stone seat",
-  "A glacier crevasse frozen around the hull of an ancient skyship",
-  "A tangled mangrove labyrinth where the roots shift with the tide",
-  "A charred glass desert fused by an ancient magical cataclysm",
-  "A narrow canyon riddled with wind-carved tunnels and precarious rope bridges",
-  "A derelict alchemy laboratory still bubbling with unlabelled vats",
-  "A mossy barrow mound crowned by a ring of cracked standing stones",
-  "A terraced limestone hot-spring shrouded in thick mineral steam"
-];
-
-const M_MOTIVATIONS = [
-  "Territorial guardian bound to protect an ancient relic or sealed gate",
-  "Ravenous apex predator hunting to feed a hidden brood nearby",
-  "Mercenary enforcer hired by a local villain to stall intruders",
-  "Corrupted remnant of a once-noble guardian driven mad by planar energy",
-  "Collector obsessed with hoarding shiny metals, spellbooks, or memories",
-  "Harbinger scouting ahead of a larger invasion force",
-  "Cursed mortal trying to break an ancient transformation",
-  "Symbiotic caretaker defending a rare resource its ecosystem needs to survive",
-  "Outcast driven from its own kind, desperate to claim a new stronghold",
-  "Curious mimic fascinated by humanoid speech, tools, and habits",
-  "Vengeful survivor stalking anyone who bears the crest of its old enemies",
-  "Dormant sentinel awakened early by tremors or careless treasure hunters"
 ];
 
 let M = {};
@@ -1075,11 +1063,6 @@ function populateMonsterLocks() {
   fill("ml-type", M_TYPES, "Random creature type");
   fill("ml-role", M_ROLES.map(r => r.name), "Random combat role");
   fill("ml-dmg", M_DAMAGE, "Random damage type");
-}
-
-function rollMonsterPersonality() {
-  M.lair = pick(M_LAIRS);
-  M.motivation = pick(M_MOTIVATIONS);
 }
 
 function rollMonsterCombat() {
@@ -1117,17 +1100,11 @@ function renderMonster() {
     ["Main Damage Type", M.dmg]
   ].map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
-  const personalityRows = [
-    ["Lair", M.lair],
-    ["Motivation", M.motivation]
-  ].map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
-
   const heroTitle = M.plane ? `${M.type} (${M.plane.label})` : M.type;
 
   document.getElementById("m-out").innerHTML =
     `<section class="hero dm"><h1>${heroTitle}</h1><p>${M.role.name} · ${M.dmg} Damage</p></section>` +
-    `<h2>Combat Profile</h2><dl class="story" style="margin:0">${rows}</dl>` +
-    `<h2>Personality</h2><dl class="story" style="margin:0">${personalityRows}</dl>`;
+    `<h2>Combat Profile</h2><dl class="story" style="margin:0">${rows}</dl>`;
 }
 
 function monsterToText() {
@@ -1137,15 +1114,10 @@ function monsterToText() {
     `Creature Type: ${M.type}\n` +
     (M.plane ? `Elemental Plane: ${M.plane.name} (${M.plane.elements})\n` : "") +
     `Combat Role: ${M.role.name} — ${M.role.desc}\n` +
-    `Main Damage Type: ${M.dmg}\n\n` +
-    `Personality\n` +
-    `Lair: ${M.lair}\n` +
-    `Motivation: ${M.motivation}`;
+    `Main Damage Type: ${M.dmg}`;
 }
 
-document.getElementById("m-all").onclick = () => { rollMonsterCombat(); rollMonsterPersonality(); renderMonster(); };
-document.getElementById("m-mech").onclick = () => { rollMonsterCombat(); renderMonster(); };
-document.getElementById("m-lore").onclick = () => { rollMonsterPersonality(); renderMonster(); };
+document.getElementById("m-all").onclick = () => { rollMonsterCombat(); renderMonster(); };
 document.getElementById("m-clr").onclick = () => { ["ml-type", "ml-role", "ml-dmg"].forEach(i => document.getElementById(i).value = ""); };
 document.getElementById("m-copy").onclick = async () => {
   try { await navigator.clipboard.writeText(monsterToText()); say("Monster copied.", "m-msg"); }
@@ -1154,8 +1126,222 @@ document.getElementById("m-copy").onclick = async () => {
 
 populateMonsterLocks();
 rollMonsterCombat();
-rollMonsterPersonality();
 renderMonster();
+
+// ==========================================
+// ADVENTURE SEED GENERATOR (DM TOOL)
+// ==========================================
+// Environment & vibe tags:
+// urban, nautical, frontier, dungeon, wilderness, isolated, arcane, planar, spooky, underground, civilized
+const A_SETTINGS = [
+  { name: "Bustling Port City", tags: ["urban", "nautical", "civilized"] },
+  { name: "Lawless Frontier Boomtown", tags: ["frontier", "civilized", "wilderness"] },
+  { name: "Sunken Dwarven Foundry", tags: ["dungeon", "underground", "isolated"] },
+  { name: "Sun-Scorched Desert & Mesa Citadel", tags: ["frontier", "wilderness", "civilized"] },
+  { name: "Fog-Shrouded Swamp Village", tags: ["wilderness", "spooky", "isolated", "civilized"] },
+  { name: "Isolated Mountain Monastery", tags: ["isolated", "wilderness", "spooky"] },
+  { name: "Overgrown Elven Ruins", tags: ["dungeon", "wilderness", "arcane"] },
+  { name: "Quarantined Capital District", tags: ["urban", "civilized", "spooky"] },
+  { name: "Subterranean Underdark Outpost", tags: ["underground", "isolated", "frontier"] },
+  { name: "High-Seas Archipelago & Pirate Haven", tags: ["nautical", "frontier", "wilderness"] },
+  { name: "Frozen Tundra & Glacial Caverns", tags: ["wilderness", "isolated", "dungeon"] },
+  { name: "War-Torn Border Fortress", tags: ["frontier", "civilized", "isolated"] },
+  { name: "Gilded Noble Estate & Masquerade", tags: ["urban", "civilized", "spooky"] },
+  { name: "Drifting Astral Observatory", tags: ["planar", "arcane", "isolated"] },
+  { name: "Feywild Borderland Forest", tags: ["planar", "wilderness", "arcane"] },
+  { name: "Shadowfell Necropolis", tags: ["planar", "spooky", "dungeon"] },
+  { name: "Ancient Clockwork Vault", tags: ["dungeon", "arcane", "underground"] },
+  { name: "Caravan Crossroads & Oasis", tags: ["frontier", "wilderness", "civilized"] },
+  { name: "Cliffside Mining Colony", tags: ["frontier", "underground", "civilized"] },
+  { name: "Floating Sky-Dock & Airship Yard", tags: ["urban", "nautical", "arcane", "civilized"] },
+  { name: "Haunted Barrows & Standing Stones", tags: ["spooky", "wilderness", "dungeon"] },
+  { name: "University Arcanum & Restricted Archives", tags: ["urban", "arcane", "civilized"] }
+];
+
+const A_PATRONS = [
+  { text: "A desperate merchant guild factor", tags: ["urban", "civilized", "nautical", "frontier"] },
+  { text: "A disgraced knight seeking redemption", tags: ["any"] },
+  { text: "A polite but unsettling undead magistrate", tags: ["urban", "spooky", "planar", "civilized"] },
+  { text: "A frantic local constable out of their depth", tags: ["urban", "civilized", "frontier"] },
+  { text: "An eccentric archmage’s overworked apprentice", tags: ["arcane", "urban", "planar", "isolated"] },
+  { text: "A retired adventurer running a tavern", tags: ["urban", "civilized", "frontier", "nautical"] },
+  { text: "A soft-spoken crime boss calling in a favor", tags: ["urban", "civilized", "nautical"] },
+  { text: "A zealous temple inquisitor", tags: ["urban", "civilized", "spooky", "planar"] },
+  { text: "A grieving parent with a family heirloom", tags: ["civilized", "urban", "frontier", "spooky"] },
+  { text: "A runaway noble heir in disguise", tags: ["urban", "civilized", "frontier", "nautical"] },
+  { text: "A pragmatic mercenary captain", tags: ["any"] },
+  { text: "A paranoid scholar barricaded in their study", tags: ["urban", "arcane", "isolated", "planar"] },
+  { text: "A charismatic rebel leader", tags: ["urban", "civilized", "frontier", "underground"] },
+  { text: "A wounded courier delivering a dying message", tags: ["any"] },
+  { text: "A mysterious masked broker at a neutral outpost", tags: ["frontier", "nautical", "planar", "underground"] },
+  { text: "A druidic circle envoy warning of imbalance", tags: ["wilderness", "planar", "isolated"] },
+  { text: "A royal tax collector with an armed escort", tags: ["urban", "civilized", "frontier"] },
+  { text: "A guild artisan whose masterwork was stolen", tags: ["urban", "civilized", "underground", "arcane"] },
+  { text: "An anonymous benefactor communicating via dead-drops", tags: ["urban", "civilized", "arcane"] },
+  { text: "A sentient construct or magic item seeking aid", tags: ["arcane", "dungeon", "planar", "underground"] },
+  { text: "A weathered expedition guide who barely escaped", tags: ["wilderness", "dungeon", "underground", "planar", "isolated"] },
+  { text: "A grim gravekeeper or mortuary caretaker", tags: ["spooky", "urban", "civilized"] },
+  { text: "A stranded planar navigator charting rift currents", tags: ["planar", "arcane", "nautical", "isolated"] },
+  { text: "A seasoned sea-captain or sky-ship bosun", tags: ["nautical", "frontier"] }
+];
+
+const A_HOOKS = [
+  { text: "A heavily guarded supply wagon arrived on schedule, but everyone inside—and the beasts pulling it—had vanished without a struggle.", tags: ["frontier", "civilized", "wilderness"] },
+  { text: "Every clock, sundial, and hourglass in the area stopped at the exact same minute last night.", tags: ["civilized", "arcane", "planar", "urban"] },
+  { text: "A local well or cistern began weeping black, oily water that whispers names when boiled.", tags: ["civilized", "spooky", "underground", "isolated"] },
+  { text: "An expedition sent into a newly uncovered chamber returned three days early, claiming they never went inside—yet their boots are caked in dungeon mud.", tags: ["any"] },
+  { text: "A prominent scholar or official woke up speaking a dead planar dialect and drawing maps of a place that shouldn't exist.", tags: ["civilized", "arcane", "planar", "urban"] },
+  { text: "A prized relic vanished from a locked vault with no broken seals, leaving behind only a single burned playing card.", tags: ["any"] },
+  { text: "Wild beasts from the surrounding region have been gathering silently at the perimeter, staring inward without attacking.", tags: ["wilderness", "frontier", "isolated", "spooky"] },
+  { text: "A peace summit between two bitter rival factions is tonight, and the neutral mediator has just been found petrified.", tags: ["civilized", "urban", "frontier", "planar"] },
+  { text: "Traders along the main route are being robbed, not for gold, but exclusively for mirrors, silver, and salt.", tags: ["frontier", "civilized", "spooky", "wilderness"] },
+  { text: "A massive iron spire erupted out of the ground overnight, humming with a low vibration that ruins spellcasting nearby.", tags: ["any"] },
+  { text: "The patron’s estranged ally is scheduled to be executed at dawn for a crime that bears the unmistakable mark of a doppelgänger.", tags: ["urban", "civilized", "frontier"] },
+  { text: "A vessel drifted into dock with its sails intact, cargo untouched, and barnacles or astral frost covering the interior cabins.", tags: ["nautical", "planar"] },
+  { text: "An old bounty notice for a notorious outlaw slain ten years ago just reappeared—freshly signed in the outlaw’s handwriting.", tags: ["frontier", "civilized", "urban", "spooky"] },
+  { text: "A contagious sleeping sickness is spreading through the quarters, and victims all murmur the same phrase in unison.", tags: ["civilized", "urban", "isolated", "spooky"] },
+  { text: "A vessel or meteor crashed into an inaccessible ridge, and three separate factions are already racing to strip the wreckage.", tags: ["wilderness", "frontier", "planar", "isolated"] },
+  { text: "The local crypts or burial vaults were broken open from the inside, yet nothing left the gates.", tags: ["spooky", "urban", "civilized", "dungeon"] },
+  { text: "A famous bard’s new ballad accidentally contains the true verbal components to unseal an ancient prison.", tags: ["urban", "civilized", "arcane"] },
+  { text: "A bridge, tunnel, or pass vital to supply lines was destroyed by a precision siege weapon nobody in the region owns.", tags: ["frontier", "underground", "wilderness", "civilized"] },
+  { text: "Someone is buying up every abandoned property in the poorest ward and sealing the cellars with fresh stonework.", tags: ["urban", "civilized", "spooky"] },
+  { text: "A courier was intercepted carrying an invitation to a secret auction—and the party’s names are listed among the lots.", tags: ["any"] },
+  { text: "All domesticated animals in the area suddenly refuse to cross a specific chalk line drawn across the main thoroughfare.", tags: ["civilized", "frontier", "urban", "spooky"] },
+  { text: "A dying dragon or planar titan has come to rest nearby, and opportunists are already gathering to harvest its hoard and remains.", tags: ["wilderness", "frontier", "planar", "isolated"] },
+  { text: "An arcane beacon or ward-stone that keeps local threats at bay has begun flickering, and its keeper isn't answering signals.", tags: ["isolated", "nautical", "planar", "frontier", "underground"] },
+  { text: "A noble house’s ancestral portraits have all gone blank overnight, and the bloodline’s eldest heirs have fallen gravely ill.", tags: ["urban", "civilized", "spooky"] },
+  { text: "A traveling troupe packed up and fled in the dead of night, leaving behind a locked iron cage that rattles violently.", tags: ["civilized", "frontier", "urban"] },
+  { text: "An underground spring or river suddenly reversed its flow for an hour, exposing the flooded entrance to a pre-cataclysm sanctum.", tags: ["wilderness", "underground", "dungeon", "nautical"] },
+  { text: "A rival adventuring party stumbled back half-dead, begging the characters to finish the job they failed—before 'it' follows them back.", tags: ["any"] },
+  { text: "An alchemist’s latest batch of healing potions cures wounds normally, but leaves drinkers temporarily unable to tell a lie.", tags: ["urban", "civilized", "arcane"] },
+  { text: "A massive flock of ravens or gulls dropped hundreds of identical tarnished brass keys across the roofs at sunrise.", tags: ["urban", "civilized", "spooky", "nautical"] },
+  { text: "A tremor cracked open a sealed chamber beneath the settlement, releasing warm air and the sharp smell of ozone.", tags: ["underground", "urban", "frontier", "dungeon"] },
+  { text: "A diplomat’s sealed case was swapped en route; what the patron received is a ticking planar containment vessel.", tags: ["urban", "civilized", "planar", "arcane"] },
+  { text: "Strangers wearing identical gray cloaks have been standing at intersections for three days, motionless and unblinking.", tags: ["urban", "civilized", "spooky", "planar"] },
+  { text: "A prized hound, mount, or rare familiar escaped into the depths while wearing a collar worth a small fortune.", tags: ["wilderness", "underground", "arcane", "civilized"] },
+  { text: "A sudden, localized storm or planar squall has trapped a vital supply transport halfway across a treacherous crossing.", tags: ["wilderness", "frontier", "nautical", "planar"] },
+  { text: "A retired hero’s funeral was interrupted when their sealed coffin began knocking rhythmically from the inside.", tags: ["urban", "civilized", "spooky"] },
+  { text: "A guildhall or archive’s lower level has turned into a shifting labyrinth that changes layout whenever a door closes.", tags: ["urban", "arcane", "dungeon", "isolated"] }
+];
+
+const A_TWISTS = [
+  { text: "The patron is actually the architect of the crisis and hired the party to eliminate loose ends or test their defenses.", tags: ["any"] },
+  { text: "The 'stolen' item or 'kidnapped' person is sentient and fled willingly to escape the patron’s true plans.", tags: ["any"] },
+  { text: "Completing the objective as instructed will inadvertently break the final seal keeping a far worse threat imprisoned.", tags: ["any"] },
+  { text: "Two rival villain factions are already inside the location fighting each other, and the party walks into the crossfire.", tags: ["any"] },
+  { text: "The monster causing the trouble is actually a corrupted guardian trying to contain an even deadlier hazard deeper inside.", tags: ["dungeon", "underground", "wilderness", "arcane", "planar", "isolated"] },
+  { text: "A rival adventuring party hired by an opposing patron reaches the objective at the exact same moment.", tags: ["any"] },
+  { text: "Time moves differently inside the site; every hour spent inside equals a full day passing in the outside world.", tags: ["planar", "arcane", "dungeon", "spooky"] },
+  { text: "Local authorities or patrol wardens arrive midway through to arrest both the antagonists and the party for trespassing or smuggling.", tags: ["urban", "civilized", "nautical", "frontier"] },
+  { text: "The apparent villain is trying to prevent a regional catastrophe using ruthless methods, while the 'innocent' locals are hiding a dark secret.", tags: ["civilized", "urban", "frontier", "spooky"] },
+  { text: "A ticking clock triggers: floodwaters, collapsing tunnels, or a venting toxin gives the party limited rounds to escape once the goal is reached.", tags: ["dungeon", "underground", "nautical", "isolated"] },
+  { text: "The primary threat is an illusion or decoy masking a quiet heist happening back at the patron’s headquarters.", tags: ["urban", "civilized", "arcane"] },
+  { text: "Key figures in the area have already been replaced by shapeshifters, mind-controlled thralls, or clockwork duplicates.", tags: ["urban", "civilized", "arcane", "planar"] },
+  { text: "The site itself is a living organism or sentient construct that rearranges rooms in response to violence or fire.", tags: ["dungeon", "arcane", "planar", "underground"] },
+  { text: "An eclipse, planar conjunction, or high tide hits at the climax, supercharging the enemies’ abilities and altering the terrain.", tags: ["any"] },
+  { text: "The treasure or MacGuffin is cursed or unstable—whoever carries it suffers escalating side effects on the journey back.", tags: ["any"] },
+  { text: "One of the patron’s trusted lieutenants betrays them at the eleventh hour, seizing the objective for a third party.", tags: ["any"] },
+  { text: "The enemies are not trying to kill the party; they are desperately trying to capture them alive for a specific ritual or trade.", tags: ["any"] },
+  { text: "Destroying the main threat causes a chain reaction that threatens to bring the entire structure, vessel, or cavern crashing down.", tags: ["dungeon", "underground", "nautical", "planar", "isolated"] },
+  { text: "The location is sacred or neutral ground; drawing blood inside awakens ancient wardens hostile to every combatant.", tags: ["dungeon", "spooky", "planar", "isolated", "wilderness"] },
+  { text: "A severe storm, blockade, or quarantine seals off the area, turning a quick retrieval mission into a prolonged survival holdout.", tags: ["isolated", "nautical", "frontier", "urban", "wilderness"] },
+  { text: "The supposed monsters are actually cursed locals or transformed expedition members who can be saved if the party figures out the trigger.", tags: ["spooky", "wilderness", "civilized", "dungeon", "isolated"] },
+  { text: "Every time a creature dies inside the area, its lingering spirit or shadow immediately rises to fight whoever is closest.", tags: ["spooky", "planar", "dungeon"] },
+  { text: "The map or intelligence provided by the patron is dangerously outdated—the layout has been completely repurposed.", tags: ["any"] },
+  { text: "A third-party bounty hunter or inquisitor tracks the party to the climax, demanding custody of the target or relic.", tags: ["any"] },
+  { text: "The villain offers the party double the patron’s fee—and proof that the patron intends to double-cross them upon return.", tags: ["any"] },
+  { text: "Magic behaves erratically in the core chamber: spells trigger wild surges, ricochet, or upcast uncontrollably.", tags: ["arcane", "planar", "dungeon"] },
+  { text: "The target is not a single object or person, but a living memory or magical parasite currently hosted inside an innocent bystander.", tags: ["civilized", "urban", "arcane", "spooky", "planar"] },
+  { text: "Reinforcements are marching toward the site; the party has a narrow window to finish the job and vanish before being surrounded.", tags: ["any"] },
+  { text: "The site’s traps were reset from the inside—meaning someone else is already trapped deeper within and needs rescue.", tags: ["dungeon", "underground", "isolated"] },
+  { text: "The creature behind the plot is dying and simply trying to pass its power or burden onto a worthy successor before dawn.", tags: ["wilderness", "planar", "dungeon", "isolated", "spooky"] },
+  { text: "A planar rift opens midway through the confrontation, spilling environmental hazards and neutral planar creatures into the fray.", tags: ["planar", "arcane"] },
+  { text: "The patron’s promised reward was destroyed or stolen while the party was away, forcing an immediate new complication.", tags: ["urban", "civilized", "frontier"] },
+  { text: "Defeating the boss reveals it was merely a projection or vessel; the real mastermind is watching through its eyes from afar.", tags: ["any"] },
+  { text: "A local festival or holy day begins during the climax, flooding the streets with crowds that complicate open combat.", tags: ["urban", "civilized"] },
+  { text: "The objective requires two keys or triggers that must be activated simultaneously in separate, guarded chambers.", tags: ["dungeon", "underground", "arcane"] },
+  { text: "An old ally or contact from one of the characters’ pasts turns up working on the opposing side.", tags: ["any"] }
+];
+
+let A = {};
+
+function matchesSetting(item, setting) {
+  if (!item || !setting) return true;
+  if (item.tags.includes("any")) return true;
+  return item.tags.some(t => setting.tags.includes(t));
+}
+
+function populateAdventureLocks() {
+  fill("al-set", A_SETTINGS.map(s => s.name), "Random setting / locale");
+  fill("al-pat", A_PATRONS.map(p => p.text), "Random patron / quest giver");
+}
+
+function rollAdventurePremise() {
+  const lockedSetName = gv2("al-set");
+  const lockedPatText = gv2("al-pat");
+
+  A.setting = A_SETTINGS.find(s => s.name === lockedSetName) || pick(A_SETTINGS);
+
+  const lockedPat = A_PATRONS.find(p => p.text === lockedPatText);
+  if (lockedPat) {
+    A.patron = lockedPat;
+    if (!matchesSetting(lockedPat, A.setting)) {
+      say("Note: Locked patron is an unusual visitor for this setting.", "a-msg");
+    }
+  } else {
+    const validPatrons = A_PATRONS.filter(p => matchesSetting(p, A.setting));
+    A.patron = pick(validPatrons.length ? validPatrons : A_PATRONS);
+  }
+}
+
+function rollAdventurePlot() {
+  const validHooks = A_HOOKS.filter(h => matchesSetting(h, A.setting));
+  const validTwists = A_TWISTS.filter(t => matchesSetting(t, A.setting));
+  A.hook = pick(validHooks.length ? validHooks : A_HOOKS);
+  A.twist = pick(validTwists.length ? validTwists : A_TWISTS);
+}
+
+function renderAdventure() {
+  const tagBadges = A.setting.tags.map(t => t[0].toUpperCase() + t.slice(1)).join(" · ");
+  const rows = [
+    ["Setting / Locale", `${A.setting.name} <small>(${tagBadges})</small>`],
+    ["Patron / Quest Giver", A.patron.text],
+    ["Plot Hook", A.hook.text],
+    ["Twist / Escalation", A.twist.text]
+  ].map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+  document.getElementById("a-out").innerHTML =
+    `<h2 style="margin-top:0">Adventure Outline</h2><dl class="story" style="margin:0">${rows}</dl>`;
+}
+
+function adventureToText() {
+  return `Adventure Seed — ${A.setting.name}\n\n` +
+    `Setting / Locale: ${A.setting.name}\n` +
+    `Patron / Quest Giver: ${A.patron.text}\n` +
+    `Plot Hook: ${A.hook.text}\n` +
+    `Twist / Escalation: ${A.twist.text}`;
+}
+
+document.getElementById("a-all").onclick = () => { rollAdventurePremise(); rollAdventurePlot(); renderAdventure(); };
+document.getElementById("a-prem").onclick = () => {
+  rollAdventurePremise();
+  if (!matchesSetting(A.hook, A.setting) || !matchesSetting(A.twist, A.setting)) {
+    rollAdventurePlot();
+    say("Updated hook & twist to match the new setting.", "a-msg");
+  }
+  renderAdventure();
+};
+document.getElementById("a-plot").onclick = () => { rollAdventurePlot(); renderAdventure(); };
+document.getElementById("a-clr").onclick = () => { ["al-set", "al-pat"].forEach(i => document.getElementById(i).value = ""); };
+document.getElementById("a-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(adventureToText()); say("Adventure seed copied.", "a-msg"); }
+  catch (e) { say("Copy isn’t available here. Select the text on the page instead.", "a-msg"); }
+};
+
+populateAdventureLocks();
+rollAdventurePremise();
+rollAdventurePlot();
+renderAdventure();
 </script>
 </body>
 </html>
